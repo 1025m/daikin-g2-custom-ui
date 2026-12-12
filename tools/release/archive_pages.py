@@ -66,7 +66,7 @@ def write_candidate_latest(candidates, output):
     """Candidate pointers are isolated and never touch stable manifests."""
     from release_version import version_key
     selected = max(candidates, key=lambda r: version_key(r['tag'])) if candidates else None
-    for model, supported in {**MODEL_VARIANTS, 's30': ('full',)}.items():
+    for model, supported in {**MODEL_VARIANTS, 's30': ('full',), 'bry88aa151k': ('full',)}.items():
         original = selected.get('models', {}).get(model, {}) if selected else {}
         for variant in supported:
             entry = original if variant == 'full' else original.get('variants', {}).get(variant, {})
