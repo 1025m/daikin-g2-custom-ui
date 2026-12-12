@@ -33,7 +33,13 @@ def document(release, model, variant, entry):
                 **entry['downloads']['rbl' if model == 's30' else 'signed'], release_log=release['notes'])
 
 
-def manifest_stem(model, variant):
+def manifest_stem(model, variant, split_daikin=False):
+    # The stable build still uses AX. New Beta archives split AA and AB.
+    if split_daikin:
+        if model == 'bry88aa151k' and variant == 'full':
+            return 'daikin_BRY88AA151K'
+        if model == 'daikin' and variant in ('full', 'hub'):
+            return 'daikin_BRY88AB151K' + ('-hub' if variant == 'hub' else '')
     return 'BL2028N' if model == 's30' and variant == 'full' else asset_stem(model, variant)
 
 
@@ -52,7 +58,7 @@ def write_release(release, directory):
             if ('rbl' if model == 's30' else 'signed') not in entry['downloads']: continue
             pair = {}
             for format, data in encoded(document(release, model, variant, entry)).items():
-                name = manifest_stem(model, variant) + '.latest.' + format
+                name = manifest_stem(model, variant, 'bry88aa151k' in release['models']) + '.latest.' + format
                 target = Path(directory) / name
                 if target.exists() and target.read_bytes() != data:
                     raise ValueError('immutable device manifest conflict: ' + name)
@@ -82,7 +88,7 @@ def verify_manifests(release, fetch):
                 raise ValueError('Device manifest must index both formats: ' + key)
             for extension, expected in encoded(document(release, model, variant, entry)).items():
                 asset = pair[extension]
-                path = '/releases/' + release['tag'] + '/' + manifest_stem(model, variant) + '.latest.' + extension
+                path = '/releases/' + release['tag'] + '/' + manifest_stem(model, variant, 'bry88aa151k' in release['models']) + '.latest.' + extension
                 if asset != dict(path=path, size=len(expected), sha256=hashlib.sha256(expected).hexdigest()):
                     raise ValueError('Device manifest metadata differs from canonical values: ' + key)
                 if fetch(path) != expected:
