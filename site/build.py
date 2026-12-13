@@ -418,7 +418,7 @@ def mi_home(group, language, guides):
 
     rows = []
     for suffix, label, use in [
-        ('signed.bin', t('签名 OTA', 'Signed OTA'), t('已安装兼容米家版时升级。', 'Update an installed compatible Mi Home build.')),
+        ('signed.bin', t('签名 OTA', 'Signed OTA'), t('升级米家版，或从支持切换的同型号固件转入米家版。', 'Update Mi Home or switch to it from compatible firmware for this model.')),
         ('raw.bin', t('原始 OTA', 'Raw OTA'), t('按对应迁移教程安装。', 'Use with the matching migration instructions.')),
         ('all.bin', t('完整镜像', 'Full image'), t('串口安装或恢复。', 'Serial installation or recovery.')),
     ]:
@@ -428,7 +428,7 @@ def mi_home(group, language, guides):
                     f'<a href="{download}{name}">{label}</a><small>{asset["size"]:,} B</small></div>'
                     f'<p>{use}</p><details><summary>{t("文件名与校验", "Filename and checksum")}</summary>'
                     f'<code>{name}</code><small>SHA-256 {asset["sha256"]}</small></details></div>')
-    return (f'<section class="card download-extra" id="mi-home"><h2>{t("米家版", "Mi Home edition")} · {tag}</h2>'
+    return (f'<section class="card download-extra" id="mi-home" data-tag="{tag}"><h2>{t("米家版", "Mi Home edition")} · {tag}</h2>'
             f'<p>{t("独立测试固件。首次切换前按发布说明核对机型、安装方式及配对要求。", "Separate beta firmware. Check the release notes for model, installation and pairing before switching.")}</p>'
             f'{"".join(rows)}<div class="card-links"><a href="{release}tag/{tag}">{t("米家版发布说明", "Mi Home release notes")}</a>'
             f'<a href="{download}SHA256SUMS-mi-home-bin">{t("SHA256 校验文件", "SHA256 checksums")}</a>'

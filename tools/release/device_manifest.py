@@ -36,6 +36,9 @@ def document(release, model, variant, entry):
 def manifest_stem(model, variant, split_daikin=False):
     # The stable build still uses AX. New Beta archives split AA and AB.
     if split_daikin:
+        if variant == 'mi-home' and model in ('bry88aa151k', 'daikin', 'bry88bba15g'):
+            target = 'BRY88AB151K' if model == 'daikin' else model.upper()
+            return 'daikin_' + target + '-mi-home'
         if model == 'bry88aa151k' and variant == 'full':
             return 'daikin_BRY88AA151K'
         if model == 'daikin' and variant in ('full', 'hub'):
