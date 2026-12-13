@@ -67,8 +67,14 @@ def write_candidate_latest(candidates, output):
     from release_version import version_key
     selected = max(candidates, key=lambda r: version_key(r['tag'])) if candidates else None
     for model, supported in {**MODEL_VARIANTS, 's30': ('full',), 'bry88aa151k': ('full',)}.items():
-        original = selected.get('models', {}).get(model, {}) if selected else {}
+        if model in ('bry88aa151k', 'daikin', 'bry88bba15g'):
+            supported += ('mi-home',)
         for variant in supported:
+            target = selected
+            if variant == 'mi-home':
+                matching = (r for r in candidates if variant in r['models'].get(model, {}).get('variants', {}))
+                target = max(matching, key=lambda r: version_key(r['tag']), default=None)
+            original = target['models'].get(model, {}) if target else {}
             entry = original if variant == 'full' else original.get('variants', {}).get(variant, {})
             folder = Path(output) / 'ota/candidate' / model / variant
             if ('rbl' if model == 's30' else 'signed') not in entry.get('downloads', {}):
@@ -76,7 +82,7 @@ def write_candidate_latest(candidates, output):
                     (folder / ('latest.' + extension)).unlink(missing_ok=True)
                 continue
             folder.mkdir(parents=True, exist_ok=True)
-            for extension, data in encoded(document(selected, model, variant, entry)).items():
+            for extension, data in encoded(document(target, model, variant, entry)).items():
                 (folder / ('latest.' + extension)).write_bytes(data)
 
 
