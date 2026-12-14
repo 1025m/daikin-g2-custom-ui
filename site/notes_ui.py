@@ -1,4 +1,6 @@
 """Accessible static history with an optional browser comparison form."""
+import re
+from collections import defaultdict
 from datetime import datetime
 from html import escape
 from pathlib import Path
@@ -7,7 +9,23 @@ from zoneinfo import ZoneInfo
 import markdown
 from public_links import PUBLIC_LINKS
 from release_version import version_key
-from user_notes import DATA, display_dates, history_html, history_months, read
+from user_notes import DATA, change_approved, display_dates, history_html, history_months, migrate, read
+
+
+def candidate_changes(candidates, archived_only, locale):
+    changes = defaultdict(list)
+    rows = list((candidates or {}).get('changes', ()))
+    # Local builds and older archives can lack a candidate download catalog.
+    if archived_only:
+        blocks = {r['block_id']: r for r in migrate()['records']}
+        rows.extend(row for row in read(DATA / 'changes.json')['changes']
+                    if 'v' + row['version'] in archived_only and change_approved(row, blocks))
+    for row in rows:
+        title = row['title'].get(locale)
+        description = row['description'].get(locale)
+        if title and description:
+            changes['v' + row['version']].append((title, description))
+    return changes
 
 
 def archive_links(manifest, candidates, locale):
@@ -17,7 +35,8 @@ def archive_links(manifest, candidates, locale):
     known = read(DATA / 'archived-candidates.json')
     stable = {release['tag'] for release in manifest['releases']}
     project = PUBLIC_LINKS['FIRMWARE_URL']
-    confirmed = {release['tag'] for release in (candidates or {}).get('releases', ())}
+    confirmed = {release['tag'] for release in (candidates or {}).get('releases', ()) if release['channel'] == 'candidate'}
+    changes = candidate_changes(candidates, known.keys() - confirmed - stable, locale)
     rows = []
     for tag in (known.keys() | confirmed) - stable:
         date = dates.get(tag, '')
@@ -27,13 +46,23 @@ def archive_links(manifest, candidates, locale):
         original = project + ('/tree/' if record.get('source') == 'tag' else '/releases/tag/') + tag
         if tag in confirmed:
             original = f'/releases/{tag}/notes.md'
-        elif record.get('notes') and record.get('source') == 'tag':
+        elif record.get('notes'):
             original = f'https://phicomm-io.github.io/releases/{tag}/notes.md'
-        stamp = f'<time datetime="{escape(date)}">{escape(date)}</time>' if date else ''
-        rows.append((date, version_key(tag),
-                     f'<p class="history-link" id="{escape(tag)}">{stamp}<strong>{escape(tag)}</strong>'
-                     f'<span class="muted small">{date_source}</span>'
-                     f'<a href="{escape(original)}">{"Release notes" if english else "版本说明"}</a></p>'))
+        stamp = (f'<time datetime="{escape(date)}" title="{date_source}">'
+                 f'<span>{date_source} </span>{escape(date)}</time>') if date else ''
+        items = changes[tag]
+        summary = record.get('summary', {}).get(locale)
+        if not summary:
+            summary = (' · ' if english else '、').join(title for title, _ in items[:3])
+        link = 'Original release notes' if english else '原始版本说明'
+        out = [f'<details class="notes-history-version candidate-version" id="{escape(tag)}">',
+               f'<summary><strong>{escape(tag)}</strong>{stamp}<span>{escape(summary)}</span></summary>',
+               f'<div class="candidate-notes"><a href="{escape(original)}">{link} ↗</a>']
+        for title, description in items:
+            text = re.sub(r'`([^`]+)`', r'<code>\1</code>', escape(description))
+            out.append(f'<h4>{escape(title)}</h4><p>{text}</p>')
+        out.append('</div></details>')
+        rows.append((date, version_key(tag), ''.join(out)))
 
     controller = []
     for entry in read(root / 'docs/public/assets/firmware/m1-mcu/releases.json'):

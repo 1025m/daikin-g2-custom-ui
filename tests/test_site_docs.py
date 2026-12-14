@@ -86,6 +86,19 @@ class BuildTests(unittest.TestCase):
             self.assertTrue(page.exists(), f'{slug} not built')
             self.assertIn(title, page.read_text(encoding='utf-8'), f'{slug} is missing its title')
 
+    def test_archived_candidates_have_inline_notes_without_download_catalog(self):
+        import json
+        archived = json.loads((ROOT / 'docs/release-notes/archived-candidates.json').read_text())
+        for locale, folder in [('zh-CN', ''), ('en', 'en')]:
+            page = (self.out / 'guides' / folder / 'release-log.html').read_text()
+            for tag, record in archived.items():
+                with self.subTest(locale=locale, tag=tag):
+                    entry = page.split(f'id="{tag}"', 1)[1].split('</details>', 1)[0]
+                    summary, notes = entry.split('</summary>')
+                    self.assertIn(record['summary'][locale], summary)
+                    self.assertIn(f'/releases/{tag}/notes.md', notes)
+                    self.assertIn('<h4>', notes)
+
     def test_candidate_archive_refresh_replaces_retained_notes_pointer(self):
         import hashlib
         import json
