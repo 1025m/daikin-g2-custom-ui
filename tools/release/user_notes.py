@@ -194,6 +194,14 @@ def verify_archive(catalog, identities, archive, data=DATA):
                     verify(body, model, tag, source)
 
 
+def change_approved(row, by_id):
+    ref = row['change_id'] + '@' + row['version']
+    proofs = [by_id.get(key) for key in row.get('source_refs', [])]
+    return row.get('review_status') == 'approved' and bool(proofs) and all(
+        p and p['review'].get('status') == 'approved' and ref in p['review'].get('change_refs', [])
+        for p in proofs)
+
+
 def compile_manifest(data=DATA, archive=None, formal=False, include_candidates=False):
     catalog_bytes = ((archive / 'releases/index.json') if archive else data / 'catalog.snapshot.json').read_bytes()
     catalog = json.loads(catalog_bytes)
@@ -281,13 +289,10 @@ def compile_manifest(data=DATA, archive=None, formal=False, include_candidates=F
     for row in all_changes:
         if 'v' + row['version'] not in actual:
             continue
-        ref = row['change_id'] + '@' + row['version']
-        proofs = [by_id.get(key) for key in row.get('source_refs', [])]
-        valid = bool(proofs) and all(p and p['review'].get('status') == 'approved' and
-                                   ref in p['review'].get('change_refs', []) for p in proofs)
-        if row.get('review_status') != 'approved' or not valid:
+        if not change_approved(row, by_id):
             pending.append(row)
             continue
+        ref = row['change_id'] + '@' + row['version']
         if row['type'] not in TYPES or row['component'] not in ('firmware', 'bundled_web', 'service'):
             raise ValueError('Invalid change type/component: ' + ref)
         if row['lifecycle']['state'] not in ('active', 'withdrawn', 'superseded'):
