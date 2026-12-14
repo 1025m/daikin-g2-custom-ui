@@ -65,7 +65,7 @@ const fileActions = {
   stock_ua: t('串口安装', 'Serial installation'),
 };
 
-function downloadFile(label, description, file, base, action, primary = false) {
+function downloadFile(label, description, file, base, kind, action, primary = false) {
   const row = el('div'); row.className = 'firmware-file download-row';
   const head = el('div'); head.className = 'firmware-file-head';
   const text = el('div'); text.className = 'file-text';
@@ -78,6 +78,7 @@ function downloadFile(label, description, file, base, action, primary = false) {
   }
   text.append(name, el('p', description));
   const download = link(t('下载 ↓', 'Download ↓'), file.path, base);
+  download.dataset.package = kind;
   download.className = primary ? 'btn primary' : 'btn';
   download.setAttribute('aria-label', (action || label) + ' · ' + filename);
   head.append(text, el('small', sizeLabel(file.size)), download);
@@ -115,7 +116,7 @@ function deviceDownload(variant, value, base, collapsed, stable = false) {
     const usage = kind === 'raw' && model === 'tc1'
       ? t('OpenIoT 原始应用包。原厂 TC1 免拆首装请用教程中的固定过渡包。', 'Raw OpenIoT application. For stock TC1 migration use the transition image in the guide.')
       : description;
-    if (file) section.append(downloadFile(label, usage, file, base, fileActions[kind], stable && (kind === 'signed' || kind === 'rbl')));
+    if (file) section.append(downloadFile(label, usage, file, base, kind, fileActions[kind], stable && (kind === 'signed' || kind === 'rbl')));
   }
   return section;
 }
@@ -124,6 +125,8 @@ const screen = document.getElementById('g3-release-assets');
 function showScreenAssets(release, snapshot, candidate = false) {
   if (!screen || !release?.screen || (!candidate && screen.dataset.candidate === 'true')) return;
   const links = el('div');
+  links.dataset.tag = release.tag;
+  links.dataset.variant = 'screen';
   for (const [kind, label, use] of [
     ['firmware', t('屏幕 MCU','Screen MCU'), t('网页安装或更新屏幕应用。', 'Install or update the screen application through the WebUI.')],
     ['bootstrap', t('屏幕恢复镜像','Screen recovery image'), t('通过 J-Link 恢复屏幕。', 'Recover the screen through J-Link.')],
@@ -134,7 +137,7 @@ function showScreenAssets(release, snapshot, candidate = false) {
     if (!asset || typeof asset.path !== 'string' || !asset.path.startsWith(prefix) ||
         !/^[A-Za-z0-9_.-]+$/.test(asset.path.slice(prefix.length)) ||
         !Number.isSafeInteger(asset.size) || asset.size <= 0 || !/^[a-f0-9]{64}$/.test(asset.sha256)) continue;
-    links.append(downloadFile(label, use, asset, snapshot.source));
+    links.append(downloadFile(label, use, asset, snapshot.source, kind));
   }
   if (!links.childElementCount) return;
   screen.dataset.candidate = String(candidate);
@@ -174,6 +177,7 @@ function releaseCard(release, snapshot, history = false) {
   if (!record) return null;
   const {original, native} = record;
   const box = el(history ? 'details' : 'article'); box.className = 'release';
+  box.dataset.tag = release.tag;
   box.append(el(history ? 'summary' : 'h3', release.tag));
   box.append(deviceDownload('full', original, native ? '' : snapshot.source, false, !history && release.tag === snapshot.catalog.stable));
   for (const [variant, value] of Object.entries(original.variants || {})) {
@@ -297,9 +301,20 @@ async function loadM1ControllerReleases(){
   const preview=release.prerelease||ReleaseNotes.parseVersion(release.tag_name).prerelease;
   box.append(el('summary',release.tag_name+(preview?t(' · 开发预览', ' · Development preview'):t(' · 已发布', ' · Published'))));
   const links=el('div');links.className='actions';
-  const add=(label,url)=>{const a=el('a',label);a.href=url;a.rel='noopener noreferrer';links.append(a);};
+  links.dataset.tag = release.tag_name;
+  links.dataset.variant = 'controller';
+  const add = (label, url, kind) => {
+   const a = el('a', label);
+   a.href = url;
+   a.rel = 'noopener noreferrer';
+   if (kind) a.dataset.package = kind;
+   links.append(a);
+  };
   for(const [name,label] of attachments){
-   if(release.assets.some(a=>a.name===name))add(label,repo+'/releases/download/'+release.tag_name+'/'+name);
+   if (release.assets.some(a => a.name === name)) {
+    const kind = {'m1-mcu-ota.bin': 'mcu-ota', 'm1-mcu-debug-recovery.zip': 'recovery'}[name];
+    add(label, repo + '/releases/download/' + release.tag_name + '/' + name, kind);
+   }
   }
   add(t('GitHub 发布页', 'GitHub release'),repo+'/releases/tag/'+release.tag_name);
   box.append(links);target.append(box);

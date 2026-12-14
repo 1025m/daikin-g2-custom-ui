@@ -101,3 +101,67 @@
  },{rootMargin:'-88px 0px -65% 0px'});
  for(const id of byId.keys()){const el=document.getElementById(id);if(el)io.observe(el);}
 })();
+
+// Only the published documentation site reports anonymous traffic. Platform and
+// device consoles have their own origins/scopes and never share this identity.
+(() => {
+  if (location.origin !== 'https://phicomm-io.github.io' || window.top !== window.self ||
+      navigator.doNotTrack === '1' || navigator.globalPrivacyControl || /bot|crawler|spider|lighthouse/i.test(navigator.userAgent)) return;
+  const page = location.pathname.replace(/\/index\.html$/, '/');
+  const key = 'openiot.pages.visit';
+  const randomID = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+  let identity;
+  function identify() {
+    const now = Date.now();
+    try { identity = JSON.parse(localStorage.getItem(key)) || identity; } catch { /* Private browsing */ }
+    if (!/^[a-f0-9]{32}$/.test(identity?.visitor)) identity = {visitor: randomID()};
+    if (!/^[a-f0-9]{32}$/.test(identity.session) || !Number.isFinite(identity.at) || now - identity.at >= 1800000) {
+      identity.session = randomID();
+      identity.referrer = '';
+      if (document.referrer) {
+        const source = new URL(document.referrer);
+        const host = source.hostname;
+        if (source.origin !== location.origin && /^https?:$/.test(source.protocol) &&
+            /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) && !/^[0-9.]+$/.test(host)) {
+          identity.referrer = host;
+        }
+      }
+    }
+    identity.at = now;
+    try { localStorage.setItem(key, JSON.stringify(identity)); } catch { /* Keep the in-page identity. */ }
+    return identity;
+  }
+  function report(event, fields = {}) {
+    try {
+      const {visitor, session, referrer} = identify();
+      const screen = innerWidth < 768 ? 'mobile' : innerWidth < 1200 ? 'tablet' : 'desktop';
+      fetch('https://mqtt.fjrcn.cn/api/analytics/pages', {
+        method: 'POST', credentials: 'omit', keepalive: true, referrerPolicy: 'origin',
+        body: JSON.stringify({visitor, session, referrer, page, screen, event, ...fields}),
+      }).catch(() => {});
+    } catch { /* A blocked collector must never interrupt navigation or downloads. */ }
+  }
+  function trackLink(event) {
+    if (event.defaultPrevented || (event.type === 'auxclick' && event.button !== 1)) return;
+    const link = event.target.closest('a[href]');
+    if (!link) return;
+    if (link.dataset.package) {
+      report('download', {
+        version: link.closest('[data-tag]').dataset.tag,
+        variant: link.closest('[data-variant]').dataset.variant,
+        kind: link.dataset.package,
+      });
+      return;
+    }
+    if (link.origin === location.origin) {
+      const section = link.pathname.replace(/^\/en\//, '/').split('/')[1];
+      if (['iotcloud', 'local', 'demos', 'community'].includes(section)) report(section);
+    } else if (link.hostname === 'qm.qq.com') report('qq');
+    else if (link.hostname === 'github.com' && link.pathname.startsWith('/phicomm-io/') && !link.pathname.includes('/releases/download/')) report('github');
+  }
+  if (document.prerendering) document.addEventListener('prerenderingchange', () => report('pageview'), {once: true});
+  else report('pageview');
+  window.addEventListener('pageshow', event => { if (event.persisted) report('pageview'); });
+  document.addEventListener('click', trackLink);
+  document.addEventListener('auxclick', trackLink);
+})();
