@@ -12,7 +12,12 @@ body.sk-clean .topbar{padding:4px 0 12px;justify-content:space-between}
 body.sk-clean #skTopActions{display:flex}
 .sk-top-btn{height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--border,#cbd5e1);background:var(--surface,#fff);color:var(--text,#0f172a);font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-family:inherit}
 .sk-top-btn:hover{background:var(--surface-muted,#f1f5f9)}
-:fullscreen body,body:fullscreen{background:var(--bg,#f8fafc);padding:16px 24px}
+:fullscreen .topbar,:fullscreen footer{display:none!important}
+html:fullscreen,body:fullscreen{background:var(--bg,#f8fafc)!important;max-width:none!important;padding:24px 32px!important;display:flex;align-items:center;justify-content:center;min-height:100vh}
+html:fullscreen main,body:fullscreen main{width:100%;max-width:1200px}
+#skFsExit{display:none;position:fixed;right:16px;bottom:16px;z-index:99;opacity:.45}
+#skFsExit:hover{opacity:1}
+html:fullscreen #skFsExit,body:fullscreen #skFsExit{display:inline-flex}
 /* 1. Geek */
 #sk-geek{background:#f8fafc;background-image:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(59,130,246,.09),transparent),linear-gradient(rgba(15,23,42,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.04) 1px,transparent 1px);background-size:100% 100%,28px 28px,28px 28px;border:1px solid #e2e8f0;border-radius:12px;padding:16px;color:#0f172a}
 .gk-box{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;position:relative;box-shadow:0 2px 8px rgba(15,23,42,.03)}
@@ -95,6 +100,7 @@ body.sk-clean #skTopActions{display:flex}
       if(!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>{});}
       else{document.exitFullscreen?.();}
     };
+    const ex=document.createElement('button');ex.id='skFsExit';ex.className='sk-top-btn';ex.textContent='? ????';ex.onclick=()=>document.exitFullscreen?.();document.body.appendChild(ex);
     document.addEventListener('fullscreenchange',()=>{
       const b=document.getElementById('skFsBtn');
       if(b)b.textContent=document.fullscreenElement?'✕ 退出全屏':'⛶ 全屏';
@@ -258,6 +264,7 @@ body.sk-clean #skTopActions{display:flex}
     if(worst&&worst.s>0){
       focusKey=worst.k;
       mainColor=worst.s>=3?'#dc2626':'#d97706';
+      const gkb=document.getElementById('gk-banner');if(gkb)gkb.style.borderLeftColor=mainColor;const indb=document.getElementById('ind-banner');if(indb)indb.style.borderLeftColor=mainColor;
       if(topEl){topEl.style.color=mainColor;topEl.textContent=`${worst.n} 偏高: ${worst.v} ${worst.u}`;}
       if(dgTitle)dgTitle.textContent=`${worst.n} 偏高告警`;
       if(dgVal){dgVal.textContent=worst.v;dgVal.style.color=mainColor;}
@@ -265,6 +272,7 @@ body.sk-clean #skTopActions{display:flex}
     }else{
       focusKey=worst?worst.k:'co2';
       mainColor='#16a34a';
+      const gkb=document.getElementById('gk-banner');if(gkb)gkb.style.borderLeftColor=mainColor;const indb=document.getElementById('ind-banner');if(indb)indb.style.borderLeftColor=mainColor;
       if(topEl){topEl.style.color=mainColor;topEl.textContent=worst?`全指标正常 · ${worst.n} ${worst.v} ${worst.u}`:'全指标正常';}
       if(dgTitle)dgTitle.textContent=worst?`${worst.n} 正常`:'全指标正常';
       if(dgVal){dgVal.textContent=worst?worst.v:'--';dgVal.style.color='#059669';}
