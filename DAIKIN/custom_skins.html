@@ -159,9 +159,41 @@ html:fullscreen #skFsExit,body:fullscreen #skFsExit{display:inline-flex}
     </div>
   </div>`;
 
-  const indSet=document.getElementById('indicatorSettings');
-  if(indSet&&indSet.parentNode) indSet.before(bar);
-  else { const sp=document.getElementById('settingsPage'); if(sp) sp.prepend(bar); }
+  const pages=document.getElementById('pages');
+  const side=document.getElementById('side');
+  let skinPage=null, sideLink=null;
+  if(pages&&side){
+    skinPage=document.createElement('div');
+    skinPage.setAttribute('data-settings-page','skins');
+    skinPage.className='stack';
+    skinPage.hidden=true;
+    skinPage.innerHTML='<div><h2 class="page-title">????</h2><p class="page-lead">??????????????????????</p></div>';
+    skinPage.appendChild(bar);
+    pages.appendChild(skinPage);
+
+    sideLink=document.createElement('a');
+    sideLink.href='#settings/skins';
+    sideLink.id='sideSkinsLink';
+    sideLink.textContent='????';
+    side.appendChild(sideLink);
+
+    function syncSkinRoute(){
+      const isSkin=location.hash==='#settings/skins';
+      if(isSkin){
+        pages.querySelectorAll('[data-settings-page]').forEach(el=>el.hidden=(el!==skinPage));
+        side.querySelectorAll('a').forEach(a=>{if(a===sideLink)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+      }else{
+        skinPage.hidden=true;
+        sideLink.removeAttribute('aria-current');
+      }
+    }
+    sideLink.onclick=(ev)=>{ev.preventDefault();location.hash='#settings/skins';syncSkinRoute();};
+    side.addEventListener('click',(ev)=>{if(ev.target.closest('a')&&ev.target.closest('a')!==sideLink){skinPage.hidden=true;sideLink.removeAttribute('aria-current');}});
+    window.addEventListener('hashchange',syncSkinRoute);
+    setTimeout(syncSkinRoute,50);
+  }else{
+    const sp=document.getElementById('settingsPage');if(sp)sp.prepend(bar);
+  }
   const verdict=document.getElementById('verdict');
   if(verdict) verdict.before(root); else hp.append(root);
 
