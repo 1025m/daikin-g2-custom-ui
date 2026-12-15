@@ -181,9 +181,16 @@ html:fullscreen #skFsExit,body:fullscreen #skFsExit{display:inline-flex}
     sideLink.href='#settings/skins';
     sideLink.id='sideSkinsLink';
     sideLink.textContent='????';
-    side.appendChild(sideLink);
+    function ensureSideLink(){
+      if(side && side.children.length>0 && !document.getElementById('sideSkinsLink')){
+        side.appendChild(sideLink);
+      }
+    }
+    ensureSideLink();
+    new MutationObserver(ensureSideLink).observe(side,{childList:true});
 
     function syncSkinRoute(){
+      ensureSideLink();
       const isSkin=location.hash==='#settings/skins';
       if(isSkin){
         pages.querySelectorAll('[data-settings-page]').forEach(el=>el.hidden=(el!==skinPage));
