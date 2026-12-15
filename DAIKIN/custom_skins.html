@@ -156,6 +156,7 @@
     miniOscs=[...root.querySelectorAll('.sk-mini')].map(el=>({el,ctx:el.getContext('2d'),c:el.dataset.c,a:parseFloat(el.dataset.a),p:parseInt(el.dataset.o,10),pts:Array(60).fill(0.55)}));
   }
 
+  let mainColor='#16a34a', mainAmp=0.22;
   let built=false;
   const logEl=document.getElementById('gkLog');
   function sync(){
@@ -169,8 +170,24 @@
     ['gk-why','ind-why','ap-why','dg-why'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=why||ov;});
     ['gk-fresh','ind-fresh','ap-fresh','dg-fresh'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=fr;});
 
+    const topEl=document.getElementById('gk-co2-top');
+    const cands=[
+      {n:'CO₂',v:m.co2,u:'ppm',s:m.co2>1500?3:m.co2>1000?2:0},
+      {n:'PM2.5',v:m.pm25,u:'µg/m³',s:m.pm25>75?3:m.pm25>35?2:0},
+      {n:'PM10',v:m.pm10,u:'µg/m³',s:m.pm10>150?3:m.pm10>50?2:0},
+      {n:'TVOC',v:m.tvoc,u:'ppb',s:m.tvoc>500?3:m.tvoc>300?2:0}
+    ].filter(x=>x.v!=null).sort((a,b)=>b.s-a.s);
+    const worst=cands[0];
+    if(worst&&worst.s>0){
+      mainColor=worst.s>=3?'#dc2626':'#d97706';
+      mainAmp=worst.s>=3?0.36:0.28;
+      if(topEl){topEl.style.color=mainColor;topEl.textContent=`${worst.n} 偏高: ${worst.v} ${worst.u}`;}
+    }else{
+      mainColor='#16a34a';mainAmp=0.22;
+      if(topEl){topEl.style.color=mainColor;topEl.textContent=worst?`全指标正常 · ${worst.n} ${worst.v} ${worst.u}`:'全指标正常';}
+    }
+
     if(m.co2!=null){
-      document.getElementById('gk-co2-top').textContent='CO₂: '+m.co2+' ppm';
       document.getElementById('iv-co2').textContent=m.co2+' ppm';
       document.getElementById('dg-co2').textContent=m.co2;
       document.getElementById('nd-co2').style.transform=`rotate(${-90+Math.min(1,Math.max(0,(m.co2-400)/2100))*180}deg)`;
@@ -208,9 +225,9 @@
       mctx.clearRect(0,0,w,h);
       mph=(mph+1)%36;
       let v=0.55+(Math.random()-.5)*.03;
-      if(mph===12)v=.45;if(mph===14)v=.16;if(mph===16)v=.78;if(mph===18)v=.48;
+      if(mph===12)v=.45;if(mph===14)v=0.55-mainAmp;if(mph===16)v=0.55+mainAmp*0.65;if(mph===18)v=.48;
       mpts.push(v);if(mpts.length>140)mpts.shift();
-      mctx.strokeStyle='#dc2626';mctx.lineWidth=3;mctx.beginPath();
+      mctx.strokeStyle=mainColor;mctx.lineWidth=3;mctx.beginPath();
       mpts.forEach((p,i)=>{const x=i/(mpts.length-1)*w,y=p*h;i?mctx.lineTo(x,y):mctx.moveTo(x,y);});
       mctx.stroke();
     }
