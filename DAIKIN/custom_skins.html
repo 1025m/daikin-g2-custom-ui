@@ -55,6 +55,15 @@
 (function(){
   const hp=document.getElementById('homePage');
   if(!hp)return;
+  const fwLink=document.querySelector('a[href*="phicomm-io/iotcloud-community-firmware"]');
+  if(fwLink&&fwLink.parentNode){
+    const sep=document.createTextNode(' ? ');
+    const mine=document.createElement('a');
+    mine.href='https://github.com/1025m/daikin-g2-custom-ui';
+    mine.target='_blank';mine.rel='noopener noreferrer';
+    mine.textContent='????';
+    fwLink.after(sep,mine);
+  }
   const bar=document.createElement('div');
   bar.id='skinBar';
   bar.innerHTML='<span style="font-size:12px;font-weight:600;color:var(--muted)">界面风格</span><div class="sk-pills"><button data-sk="default">系统默认</button><button data-sk="geek">极客心跳</button><button data-sk="ind">工业仪表</button><button data-sk="ap">Apple玻璃</button><button data-sk="dig">数码管</button></div>';
