@@ -1,0 +1,60 @@
+name: Daikin G2 Custom UI Release
+
+on:
+  push:
+    tags:
+      - 'v*-ui.*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio/packages
+            ~/.platformio/platforms
+            DAIKIN/.pio/libdeps
+          key: esp32-${{ runner.os }}-${{ hashFiles('DAIKIN/platformio.ini') }}
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libssl-dev
+          python3 -m pip install platformio==6.2.0 cryptography==46.0.3 msgpack==1.1.2 -r requirements-build.txt
+
+      - name: Build DAIKIN BRY88AX151K Custom UI
+        env:
+          PHICOMM_FIRMWARE_VARIANT: full
+        run: ./DAIKIN/build.sh
+
+      - name: Prepare release assets
+        run: |
+          mkdir -p release-assets
+          TAG="${GITHUB_REF_NAME:-v1.0.0-ui.1}"
+          cp build/daikin-release/*.ota.bin "release-assets/daikin_BRY88AX151K-${TAG}.ota.bin"
+          cp build/daikin-release/*.all.bin "release-assets/daikin_BRY88AX151K-${TAG}.all.bin"
+          sha256sum release-assets/* > release-assets/SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "$TAG" release-assets/* \
+            --title "Daikin G2 Custom UI $TAG" \
+            --notes "包含：系统默认 + 极客心跳示波器 + 工业机械指针表盘 + Apple 呼吸毛玻璃 + 钛白数码管电子屏（支持 WAP 手机端自适应与动态超标追踪）。可直接在网页「设置 → 固件升级 → 高级」上传 .ota.bin 无线刷入。"
