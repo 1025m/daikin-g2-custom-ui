@@ -8,6 +8,10 @@
 /* Clean top header & fullscreen mode when viewing custom frontpage */
 body.sk-clean .topbar .chips,body.sk-clean .topbar .prefs,body.sk-clean .tabs{display:none!important}
 body.sk-clean .topbar{padding:4px 0 12px;justify-content:space-between}
+.topbar .brand{cursor:pointer}
+.topbar .brand>div{display:flex;flex-direction:column-reverse}
+.topbar .brand .kind{font-size:19px!important;font-weight:700!important;color:var(--text,#0f172a)!important;line-height:1.2}
+.topbar .brand h1{font-size:12px!important;font-weight:500!important;color:var(--muted,#64748b)!important;letter-spacing:.02em;margin-top:2px!important}
 #skTopActions{display:none;gap:8px;align-items:center}
 body.sk-clean #skTopActions{display:flex}
 .sk-top-btn{height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--border,#cbd5e1);background:var(--surface,#fff);color:var(--text,#0f172a);font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-family:inherit}
@@ -90,6 +94,8 @@ html:fullscreen #skFsExit,body:fullscreen #skFsExit{display:inline-flex}
 
   // Add top-right Settings & Fullscreen buttons for clean frontpage display
   const topbar=document.querySelector('.topbar');
+  const brand=topbar?.querySelector('.brand');
+  if(brand){brand.title='????';brand.onclick=()=>{const a=document.querySelectorAll('.tabs a');if(a[0])a[0].click();else location.hash='#home';};}
   if(topbar){
     const acts=document.createElement('div');
     acts.id='skTopActions';
