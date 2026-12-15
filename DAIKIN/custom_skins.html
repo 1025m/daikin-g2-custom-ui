@@ -95,7 +95,7 @@ html:fullscreen #skFsExit,body:fullscreen #skFsExit{display:inline-flex}
     acts.id='skTopActions';
     acts.innerHTML='<button class="sk-top-btn" id="skFsBtn">⛶ 全屏</button><button class="sk-top-btn" id="skSetBtn">⚙️ 设置</button>';
     topbar.appendChild(acts);
-    document.getElementById('skSetBtn').onclick=()=>{location.hash='#settings';};
+    document.getElementById('skSetBtn').onclick=()=>{const a=document.querySelectorAll('.tabs a');if(a[1])a[1].click();else location.hash='#settings/network';};
     document.getElementById('skFsBtn').onclick=()=>{
       if(!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>{});}
       else{document.exitFullscreen?.();}
