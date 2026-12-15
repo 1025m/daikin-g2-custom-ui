@@ -392,3 +392,251 @@ html:fullscreen #skFsExit,body:fullscreen #skFsExit{display:inline-flex}
   window.addEventListener('resize', drawAllWaves);
 })();
 </script>
+<script>
+(function () {
+  var ua = navigator.userAgent || '';
+  var qs = window.location.search || '';
+  var isKindle = /Kindle|Silk|KFAPWI|E-Ink/i.test(ua) || qs.indexOf('kindle') >= 0;
+  if (!isKindle || qs.indexOf('std=1') >= 0) {
+    return;
+  }
+
+  function decodeUtf8(bytes, start, len) {
+    var out = '';
+    var i = start;
+    var end = start + len;
+    while (i < end) {
+      var c = bytes[i++];
+      if (c < 128) {
+        out += String.fromCharCode(c);
+      } else if (c > 191 && c < 224) {
+        var c2 = bytes[i++];
+        out += String.fromCharCode(((c & 31) << 6) | (c2 & 63));
+      } else if (c > 223 && c < 240) {
+        var c2b = bytes[i++];
+        var c3 = bytes[i++];
+        out += String.fromCharCode(((c & 15) << 12) | ((c2b & 63) << 6) | (c3 & 63));
+      } else {
+        i += 3;
+        out += '?';
+      }
+    }
+    return out;
+  }
+
+  function decodeMsgpack(buf) {
+    var bytes = new Uint8Array(buf);
+    var dv = new DataView(buf);
+    var off = 0;
+
+    function read() {
+      var b = bytes[off++];
+      if (b <= 0x7f) return b;
+      if (b >= 0xe0) return b - 256;
+      if ((b & 0xf0) === 0x80) return readMap(b & 0x0f);
+      if ((b & 0xf0) === 0x90) return readArray(b & 0x0f);
+      if ((b & 0xe0) === 0xa0) return readStr(b & 0x1f);
+      if (b === 0xc0) return null;
+      if (b === 0xc2) return false;
+      if (b === 0xc3) return true;
+      if (b === 0xc4) { var bl1 = bytes[off++]; off += bl1; return null; }
+      if (b === 0xc5) { var bl2 = dv.getUint16(off); off += 2 + bl2; return null; }
+      if (b === 0xc6) { var bl4 = dv.getUint32(off); off += 4 + bl4; return null; }
+      if (b === 0xca) { var f32 = dv.getFloat32(off); off += 4; return f32; }
+      if (b === 0xcb) { var f64 = dv.getFloat64(off); off += 8; return f64; }
+      if (b === 0xcc) return bytes[off++];
+      if (b === 0xcd) { var u16 = dv.getUint16(off); off += 2; return u16; }
+      if (b === 0xce) { var u32 = dv.getUint32(off); off += 4; return u32; }
+      if (b === 0xcf) { var hi = dv.getUint32(off); var lo = dv.getUint32(off + 4); off += 8; return hi * 4294967296 + lo; }
+      if (b === 0xd0) { var i8 = dv.getInt8(off); off += 1; return i8; }
+      if (b === 0xd1) { var i16 = dv.getInt16(off); off += 2; return i16; }
+      if (b === 0xd2) { var i32 = dv.getInt32(off); off += 4; return i32; }
+      if (b === 0xd3) { var ihi = dv.getInt32(off); var ilo = dv.getUint32(off + 4); off += 8; return ihi * 4294967296 + ilo; }
+      if (b === 0xd9) return readStr(bytes[off++]);
+      if (b === 0xda) { var s16 = dv.getUint16(off); off += 2; return readStr(s16); }
+      if (b === 0xdb) { var s32 = dv.getUint32(off); off += 4; return readStr(s32); }
+      if (b === 0xdc) { var a16 = dv.getUint16(off); off += 2; return readArray(a16); }
+      if (b === 0xdd) { var a32 = dv.getUint32(off); off += 4; return readArray(a32); }
+      if (b === 0xde) { var m16 = dv.getUint16(off); off += 2; return readMap(m16); }
+      if (b === 0xdf) { var m32 = dv.getUint32(off); off += 4; return readMap(m32); }
+      return null;
+    }
+
+    function readStr(len) {
+      var s = decodeUtf8(bytes, off, len);
+      off += len;
+      return s;
+    }
+
+    function readArray(len) {
+      var arr = [];
+      for (var i = 0; i < len; i++) arr.push(read());
+      return arr;
+    }
+
+    function readMap(len) {
+      var obj = {};
+      for (var i = 0; i < len; i++) {
+        var k = read();
+        obj[k] = read();
+      }
+      return obj;
+    }
+
+    return read();
+  }
+
+  function renderLayout() {
+    document.title = '大金空气质量检测仪 - 墨水屏看板';
+    document.body.style.cssText = 'margin:0;padding:14px;background:#ffffff;color:#000000;font-family:sans-serif;';
+    document.body.innerHTML =
+      '<div style="max-width:760px;margin:0 auto;">' +
+        '<table style="width:100%;border-collapse:collapse;border-bottom:3px solid #000000;margin-bottom:14px;">' +
+          '<tr>' +
+            '<td style="padding:0 0 10px 0;vertical-align:bottom;">' +
+              '<div style="font-size:24px;font-weight:bold;color:#000000;">大金空气质量检测仪 <span style="font-size:13px;font-weight:normal;color:#444444;">BRY88AX151K</span></div>' +
+              '<div id="kStatus" style="font-size:15px;font-weight:bold;margin-top:4px;">正在读取传感器数据...</div>' +
+            '</td>' +
+            '<td style="padding:0 0 10px 0;text-align:right;vertical-align:bottom;">' +
+              '<div id="kTime" style="font-size:13px;color:#333333;margin-bottom:6px;">--:--:--</div>' +
+              '<button id="kBtn" type="button" style="font-size:14px;font-weight:bold;padding:6px 14px;background:#ffffff;color:#000000;border:2px solid #000000;">立即刷新</button>' +
+            '</td>' +
+          '</tr>' +
+        '</table>' +
+        '<table style="width:100%;border-collapse:separate;border-spacing:10px;">' +
+          '<tr>' +
+            '<td style="width:50%;border:2px solid #000000;padding:14px;vertical-align:top;">' +
+              '<div style="font-size:15px;font-weight:bold;border-bottom:1px solid #000000;padding-bottom:4px;">PM2.5 (μg/m³)</div>' +
+              '<div id="k_pm25" style="font-size:48px;font-weight:bold;line-height:1.15;margin-top:8px;">--</div>' +
+              '<div id="k_pm25_tag" style="font-size:13px;margin-top:4px;">--</div>' +
+            '</td>' +
+            '<td style="width:50%;border:2px solid #000000;padding:14px;vertical-align:top;">' +
+              '<div style="font-size:15px;font-weight:bold;border-bottom:1px solid #000000;padding-bottom:4px;">CO2 二氧化碳 (ppm)</div>' +
+              '<div id="k_co2" style="font-size:48px;font-weight:bold;line-height:1.15;margin-top:8px;">--</div>' +
+              '<div id="k_co2_tag" style="font-size:13px;margin-top:4px;">--</div>' +
+            '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td style="width:50%;border:2px solid #000000;padding:14px;vertical-align:top;">' +
+              '<div style="font-size:15px;font-weight:bold;border-bottom:1px solid #000000;padding-bottom:4px;">TVOC 挥发性有机物 (mg/m³)</div>' +
+              '<div id="k_tvoc" style="font-size:44px;font-weight:bold;line-height:1.15;margin-top:8px;">--</div>' +
+              '<div id="k_tvoc_tag" style="font-size:13px;margin-top:4px;">--</div>' +
+            '</td>' +
+            '<td style="width:50%;border:2px solid #000000;padding:14px;vertical-align:top;">' +
+              '<div style="font-size:15px;font-weight:bold;border-bottom:1px solid #000000;padding-bottom:4px;">PM10 可吸入颗粒物 (μg/m³)</div>' +
+              '<div id="k_pm10" style="font-size:44px;font-weight:bold;line-height:1.15;margin-top:8px;">--</div>' +
+              '<div id="k_pm10_tag" style="font-size:13px;margin-top:4px;">--</div>' +
+            '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td style="width:50%;border:2px solid #000000;padding:14px;vertical-align:top;">' +
+              '<div style="font-size:15px;font-weight:bold;border-bottom:1px solid #000000;padding-bottom:4px;">室内温度 (℃)</div>' +
+              '<div id="k_temp" style="font-size:44px;font-weight:bold;line-height:1.15;margin-top:8px;">--</div>' +
+            '</td>' +
+            '<td style="width:50%;border:2px solid #000000;padding:14px;vertical-align:top;">' +
+              '<div style="font-size:15px;font-weight:bold;border-bottom:1px solid #000000;padding-bottom:4px;">相对湿度 (%RH)</div>' +
+              '<div id="k_humi" style="font-size:44px;font-weight:bold;line-height:1.15;margin-top:8px;">--</div>' +
+            '</td>' +
+          '</tr>' +
+        '</table>' +
+        '<div style="margin-top:10px;font-size:12px;color:#444444;text-align:center;">Kindle E-Ink 专用高对比度模式 · 每 15 秒自动刷新 · <a href="?std=1" style="color:#000000;">切换标准版</a></div>' +
+      '</div>';
+
+    var btn = document.getElementById('kBtn');
+    if (btn) {
+      btn.onclick = fetchStatus;
+    }
+  }
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : '' + n;
+  }
+
+  function fmtVal(s, digits) {
+    if (!s || s.valid === false || typeof s.value !== 'number' || isNaN(s.value)) {
+      return '--';
+    }
+    return digits > 0 ? s.value.toFixed(digits) : '' + Math.round(s.value);
+  }
+
+  function updateView(data) {
+    var sensors = (data && data.sensors) ? data.sensors : {};
+    var pm25 = sensors.pm25;
+    var co2 = sensors.co2;
+    var tvoc = sensors.tvoc;
+    var pm10 = sensors.pm10;
+    var temp = sensors.temperature;
+    var humi = sensors.humidity;
+
+    document.getElementById('k_pm25').innerHTML = fmtVal(pm25, 0);
+    document.getElementById('k_co2').innerHTML = fmtVal(co2, 0);
+    document.getElementById('k_tvoc').innerHTML = fmtVal(tvoc, 3);
+    document.getElementById('k_pm10').innerHTML = fmtVal(pm10, 0);
+    document.getElementById('k_temp').innerHTML = fmtVal(temp, 1);
+    document.getElementById('k_humi').innerHTML = fmtVal(humi, 1);
+
+    var pv = pm25 && pm25.valid !== false ? pm25.value : -1;
+    var cv = co2 && co2.valid !== false ? co2.value : -1;
+    var tv = tvoc && tvoc.valid !== false ? tvoc.value : -1;
+    var p10v = pm10 && pm10.valid !== false ? pm10.value : -1;
+
+    document.getElementById('k_pm25_tag').innerHTML = pv < 0 ? '未就绪' : (pv <= 35 ? '优 · 空气清新' : (pv <= 75 ? '良 · 正常' : '偏高 · 建议净化'));
+    document.getElementById('k_co2_tag').innerHTML = cv < 0 ? '未就绪' : (cv <= 800 ? '优 · 通风良好' : (cv <= 1200 ? '良 · 适度通风' : '偏高 · 建议开窗'));
+    document.getElementById('k_tvoc_tag').innerHTML = tv < 0 ? '未就绪' : (tv <= 0.3 ? '优 · 正常范围' : (tv <= 0.6 ? '良 · 注意通风' : '偏高 · 建议通风'));
+    document.getElementById('k_pm10_tag').innerHTML = p10v < 0 ? '未就绪' : (p10v <= 50 ? '优' : (p10v <= 150 ? '良' : '偏高'));
+
+    var overall = '当前空气质量：优';
+    if (pv > 75 || cv > 1200 || tv > 0.6) {
+      overall = '当前空气质量：偏高（建议开窗或开启净化）';
+    } else if (pv > 35 || cv > 800 || tv > 0.3) {
+      overall = '当前空气质量：良';
+    }
+    document.getElementById('kStatus').innerHTML = overall;
+
+    var d = new Date();
+    document.getElementById('kTime').innerHTML = '更新于 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+
+  var reqBytes = new Uint8Array([
+    0x82, 0xa6, 0x61, 0x63, 0x74, 0x69, 0x6f, 0x6e,
+    0xaa, 0x73, 0x74, 0x61, 0x74, 0x75, 0x73, 0x2e, 0x67, 0x65, 0x74,
+    0xa6, 0x70, 0x61, 0x72, 0x61, 0x6d, 0x73, 0x80
+  ]);
+
+  function fetchStatus() {
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/v1/command', true);
+    xhr.setRequestHeader('Content-Type', 'application/msgpack');
+    xhr.setRequestHeader('Accept', 'application/msgpack');
+    xhr.responseType = 'arraybuffer';
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status === 200 && xhr.response) {
+        try {
+          var res = decodeMsgpack(xhr.response);
+          if (res && res.data) {
+            updateView(res.data);
+          }
+        } catch (e) {
+          document.getElementById('kStatus').innerHTML = '数据解析失败: ' + e.message;
+        }
+      } else {
+        document.getElementById('kStatus').innerHTML = '请求失败 (HTTP ' + xhr.status + ')';
+      }
+    };
+    xhr.send(reqBytes.buffer);
+  }
+
+  function init() {
+    renderLayout();
+    fetchStatus();
+    setInterval(fetchStatus, 15000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
