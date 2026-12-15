@@ -489,7 +489,7 @@ html:fullscreen #skFsExit,body:fullscreen #skFsExit{display:inline-flex}
   function renderLayout() {
     var vh = window.innerHeight || 760;
     var rowH = Math.max(150, Math.floor((vh - 135) / 3));
-    var cellStyle = 'width:50%;height:' + rowH + 'px;border:3px solid #000000;padding:10px 14px;vertical-align:middle;';
+    var cellStyle = 'width:50%;height:' + rowH + 'px;border:3px solid #000000;padding:8px 10px;vertical-align:middle;text-align:center;';
     document.title = '大金空气质量检测仪 - 墨水屏看板';
     document.body.style.cssText = 'margin:0;padding:8px 12px;background:#ffffff;color:#000000;font-family:sans-serif;';
     document.body.innerHTML =
@@ -562,6 +562,15 @@ html:fullscreen #skFsExit,body:fullscreen #skFsExit{display:inline-flex}
     return digits > 0 ? s.value.toFixed(digits) : '' + Math.round(s.value);
   }
 
+  function setBigNum(id, text) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var len = (text || '').length;
+    el.style.fontSize = len <= 2 ? '170px' : (len === 3 ? '145px' : '122px');
+    el.style.lineHeight = '1.0';
+    el.innerHTML = text;
+  }
+
   function updateView(data) {
     var sensors = (data && data.sensors) ? data.sensors : {};
     var pm25 = sensors.pm25;
@@ -571,12 +580,12 @@ html:fullscreen #skFsExit,body:fullscreen #skFsExit{display:inline-flex}
     var temp = sensors.temperature;
     var humi = sensors.humidity;
 
-    document.getElementById('k_pm25').innerHTML = fmtVal(pm25, 0);
-    document.getElementById('k_co2').innerHTML = fmtVal(co2, 0);
-    document.getElementById('k_tvoc').innerHTML = fmtVal(tvoc, 0);
-    document.getElementById('k_pm10').innerHTML = fmtVal(pm10, 0);
-    document.getElementById('k_temp').innerHTML = fmtVal(temp, 1);
-    document.getElementById('k_humi').innerHTML = fmtVal(humi, 1);
+    setBigNum('k_pm25', fmtVal(pm25, 0));
+    setBigNum('k_co2', fmtVal(co2, 0));
+    setBigNum('k_tvoc', fmtVal(tvoc, 0));
+    setBigNum('k_pm10', fmtVal(pm10, 0));
+    setBigNum('k_temp', fmtVal(temp, 1));
+    setBigNum('k_humi', fmtVal(humi, 1));
 
     var pv = pm25 && pm25.valid !== false ? pm25.value : -1;
     var cv = co2 && co2.valid !== false ? co2.value : -1;
