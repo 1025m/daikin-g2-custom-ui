@@ -173,14 +173,14 @@ html:fullscreen #skFsExit,body:fullscreen #skFsExit{display:inline-flex}
     skinPage.setAttribute('data-settings-page','skins');
     skinPage.className='stack';
     skinPage.hidden=true;
-    skinPage.innerHTML='<div><h2 class="page-title">????</h2><p class="page-lead">??????????????????????</p></div>';
+    skinPage.innerHTML='<div><h2 class="page-title">界面风格</h2><p class="page-lead">选择首页监控大屏的显示风格，设置后立即生效。</p></div>';
     skinPage.appendChild(bar);
     pages.appendChild(skinPage);
 
     sideLink=document.createElement('a');
     sideLink.href='#settings/skins';
     sideLink.id='sideSkinsLink';
-    sideLink.textContent='????';
+    sideLink.textContent='界面风格';
     function ensureSideLink(){
       if(side && side.children.length>0 && !document.getElementById('sideSkinsLink')){
         side.appendChild(sideLink);
