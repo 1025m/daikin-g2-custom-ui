@@ -67,7 +67,7 @@
       <div id="gk-fresh" style="font-family:monospace;font-size:11px;color:#16a34a">--</div>
     </div>
     <div class="gk-main">
-      <div class="gk-box"><div style="font-family:monospace;font-size:11px;color:#475569;display:flex;justify-content:space-between"><span>LIVE HEARTBEAT · 实时心跳走线</span><b id="gk-co2-top" style="color:#dc2626">--</b></div><canvas id="gkMainOsc" class="gk-osc"></canvas></div>
+      <div class="gk-box"><div style="font-family:monospace;font-size:11px;color:#475569;display:flex;justify-content:space-between"><span>LIVE TELEMETRY WAVE · 真实数值波动曲线</span><b id="gk-co2-top" style="color:#dc2626">--</b></div><canvas id="gkMainOsc" class="gk-osc"></canvas></div>
       <div class="gk-box"><div style="font-family:monospace;font-size:11px;color:#475569">TELEMETRY STREAM · 实时报文</div><div id="gkLog" class="gk-log"></div></div>
     </div>
     <div class="gk-grid" id="gkCards"></div>
@@ -83,7 +83,7 @@
       <div class="ind-g"><svg viewBox="0 0 220 138"><path d="M 25 120 A 85 85 0 0 1 195 120" fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round"/><path d="M 25 120 A 85 85 0 0 1 140 40" fill="none" stroke="#0284c7" stroke-width="6"/><path d="M 140 40 A 85 85 0 0 1 195 120" fill="none" stroke="#f59e0b" stroke-width="6"/><g id="nd-tvoc" style="transform-origin:110px 120px;transition:.6s"><polygon points="107,120 110,36 113,120" fill="#0284c7"/><circle cx="110" cy="120" r="8" fill="#fff" stroke="#0284c7" stroke-width="2"/></g></svg><div class="ind-val" id="iv-tvoc">--</div><div style="font-size:11px;color:#64748b;margin-top:4px">TVOC (0-500)</div></div>
     </div>
     <div class="ind-bot">
-      <div class="ind-oled"><div><span>TEMP</span><br><b id="iv-t">--</b><canvas class="sk-mini" data-c="#34d399" data-a="0.22" data-o="3" style="background:#040b07;border:1px solid #1e3a2f;height:22px;margin-top:6px"></canvas></div><div><span>HUMI</span><br><b id="iv-h">--</b><canvas class="sk-mini" data-c="#38bdf8" data-a="0.24" data-o="13" style="background:#040b07;border:1px solid #1e3a2f;height:22px;margin-top:6px"></canvas></div><div><span>PM10</span><br><b id="iv-pm10">--</b><canvas class="sk-mini" data-c="#a3e635" data-a="0.28" data-o="25" style="background:#040b07;border:1px solid #1e3a2f;height:22px;margin-top:6px"></canvas></div></div>
+      <div class="ind-oled"><div><span>TEMP</span><br><b id="iv-t">--</b><canvas class="sk-mini" data-k="temp" data-c="#34d399" style="background:#040b07;border:1px solid #1e3a2f;height:22px;margin-top:6px"></canvas></div><div><span>HUMI</span><br><b id="iv-h">--</b><canvas class="sk-mini" data-k="humi" data-c="#38bdf8" style="background:#040b07;border:1px solid #1e3a2f;height:22px;margin-top:6px"></canvas></div><div><span>PM10</span><br><b id="iv-pm10">--</b><canvas class="sk-mini" data-k="pm10" data-c="#a3e635" style="background:#040b07;border:1px solid #1e3a2f;height:22px;margin-top:6px"></canvas></div></div>
       <div class="ind-leds"><div style="text-align:center;font-size:11px"><div class="ind-bulb ok"></div>SYS</div><div style="text-align:center;font-size:11px"><div class="ind-bulb" id="ib-pm"></div>PM</div><div style="text-align:center;font-size:11px"><div class="ind-bulb" id="ib-co2"></div>CO₂</div><div style="text-align:center;font-size:11px"><div class="ind-bulb" id="ib-tvoc"></div>TVOC</div></div>
     </div>
   </div>
@@ -100,7 +100,7 @@
       <div class="dig-hero">
         <div><div id="dg-hero-title" style="font-size:12px;font-weight:700;color:#475569">PRIMARY TELEMETRY</div><div id="dg-why" style="font-size:12px;color:#64748b;margin-top:3px">--</div></div>
         <div style="display:flex;align-items:baseline;gap:4px"><div class="dig-nw"><span class="dig-gh">8888</span><span class="dig-v" id="dg-co2">--</span></div><span id="dg-hero-unit" style="font-size:13px;font-weight:700;color:#475569">PPM</span></div>
-        <canvas class="sk-mini" data-c="#2563eb" data-a="0.32" data-o="5" style="width:100%;height:30px;background:#f8fafc;border:1px solid #e2e8f0"></canvas>
+        <canvas class="sk-mini" data-k="focus" data-c="#2563eb" style="width:100%;height:30px;background:#f8fafc;border:1px solid #e2e8f0"></canvas>
       </div>
       <div class="dig-g" id="dgCards"></div>
     </div>
@@ -140,23 +140,25 @@
     return m;
   }
 
+  const hist={co2:[],pm25:[],pm10:[],tvoc:[],temp:[],humi:[]};
+  const minSpan={co2:10,pm25:4,pm10:4,tvoc:10,temp:1,humi:4};
+  let focusKey='co2', mainColor='#16a34a';
   let miniOscs=[];
   function initCards(m){
     const specs=[
-      ['CO₂',m.co2??'--','ppm','#dc2626',0.32,0],
-      ['PM2.5',m.pm25??'--','µg/m³','#16a34a',0.24,7],
-      ['PM10',m.pm10??'--','µg/m³','#16a34a',0.20,14],
-      ['TVOC',m.tvoc??'--','ppb','#16a34a',0.22,21],
-      ['温度',m.temp??'--','°C','#2563eb',0.16,28],
-      ['湿度',m.humi??'--','%','#2563eb',0.18,32]
+      ['co2','CO?',m.co2??'--','ppm','#dc2626'],
+      ['pm25','PM2.5',m.pm25??'--','?g/m?','#16a34a'],
+      ['pm10','PM10',m.pm10??'--','?g/m?','#16a34a'],
+      ['tvoc','TVOC',m.tvoc??'--','ppb','#16a34a'],
+      ['temp','??',m.temp??'--','?C','#2563eb'],
+      ['humi','??',m.humi??'--','%','#2563eb']
     ];
-    document.getElementById('gkCards').innerHTML=specs.map(([k,v,u,c,a,o])=>`<div class="gk-c"><div class="gk-k"><span>${k}</span><span style="color:${c}">●</span></div><div class="gk-v" style="color:${c}">${v}<span style="font-size:11px;color:#94a3b8;margin-left:2px">${u}</span></div><canvas class="sk-mini" data-c="${c}" data-a="${a}" data-o="${o}"></canvas></div>`).join('');
-    document.getElementById('apCards').innerHTML=specs.map(([k,v,u,c,a,o])=>`<div class="ap-t"><span style="font-size:12px;color:#64748b">${k}</span><b style="color:${c}">${v} <small style="font-size:12px;font-weight:500">${u}</small></b><canvas class="sk-mini" data-c="${c}" data-a="${a}" data-o="${o}" style="background:rgba(255,255,255,.45)"></canvas></div>`).join('');
-    document.getElementById('dgCards').innerHTML=specs.slice(1).map(([k,v,u])=>`<div class="dig-c"><div style="font-size:11px;font-weight:700;opacity:.7">${k}</div><div><span class="dig-cn"><span class="dig-gh">888</span><span class="dig-v">${v}</span></span><span style="font-size:11px;margin-left:2px">${u}</span></div></div>`).join('');
-    miniOscs=[...root.querySelectorAll('.sk-mini')].map(el=>({el,ctx:el.getContext('2d'),c:el.dataset.c,a:parseFloat(el.dataset.a),p:parseInt(el.dataset.o,10),pts:Array(60).fill(0.55)}));
+    document.getElementById('gkCards').innerHTML=specs.map(([key,k,v,u,c])=>`<div class="gk-c"><div class="gk-k"><span>${k}</span><span style="color:${c}">?</span></div><div class="gk-v" style="color:${c}">${v}<span style="font-size:11px;color:#94a3b8;margin-left:2px">${u}</span></div><canvas class="sk-mini" data-k="${key}" data-c="${c}"></canvas></div>`).join('');
+    document.getElementById('apCards').innerHTML=specs.map(([key,k,v,u,c])=>`<div class="ap-t"><span style="font-size:12px;color:#64748b">${k}</span><b style="color:${c}">${v} <small style="font-size:12px;font-weight:500">${u}</small></b><canvas class="sk-mini" data-k="${key}" data-c="${c}" style="background:rgba(255,255,255,.45)"></canvas></div>`).join('');
+    document.getElementById('dgCards').innerHTML=specs.slice(1).map(([,k,v,u])=>`<div class="dig-c"><div style="font-size:11px;font-weight:700;opacity:.7">${k}</div><div><span class="dig-cn"><span class="dig-gh">888</span><span class="dig-v">${v}</span></span><span style="font-size:11px;margin-left:2px">${u}</span></div></div>`).join('');
+    miniOscs=[...root.querySelectorAll('.sk-mini')].map(el=>({el,ctx:el.getContext('2d'),k:el.dataset.k,c:el.dataset.c}));
   }
 
-  let mainColor='#16a34a', mainAmp=0.22;
   let built=false;
   const logEl=document.getElementById('gkLog');
   function sync(){
@@ -164,6 +166,12 @@
     const why=document.getElementById('overallWhy')?.textContent?.trim()||'';
     const fr=document.getElementById('freshText')?.textContent?.trim()||'--';
     const m=readMetrics();
+    for(const k of Object.keys(hist)){
+      if(m[k]!=null){
+        hist[k].push(m[k]);
+        if(hist[k].length>60)hist[k].shift();
+      }
+    }
     if(!built||Object.keys(m).length){initCards(m);built=true;}
 
     ['gk-ov','ind-ov','dg-ov'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=ov;});
@@ -172,26 +180,27 @@
 
     const topEl=document.getElementById('gk-co2-top');
     const cands=[
-      {n:'CO₂',v:m.co2,u:'ppm',s:m.co2>1500?3:m.co2>1000?2:0},
-      {n:'PM2.5',v:m.pm25,u:'µg/m³',s:m.pm25>75?3:m.pm25>35?2:0},
-      {n:'PM10',v:m.pm10,u:'µg/m³',s:m.pm10>150?3:m.pm10>50?2:0},
-      {n:'TVOC',v:m.tvoc,u:'ppb',s:m.tvoc>500?3:m.tvoc>300?2:0}
+      {k:'co2',n:'CO?',v:m.co2,u:'ppm',s:m.co2>1500?3:m.co2>1000?2:0},
+      {k:'pm25',n:'PM2.5',v:m.pm25,u:'?g/m?',s:m.pm25>75?3:m.pm25>35?2:0},
+      {k:'pm10',n:'PM10',v:m.pm10,u:'?g/m?',s:m.pm10>150?3:m.pm10>50?2:0},
+      {k:'tvoc',n:'TVOC',v:m.tvoc,u:'ppb',s:m.tvoc>500?3:m.tvoc>300?2:0}
     ].filter(x=>x.v!=null).sort((a,b)=>b.s-a.s);
     const worst=cands[0];
     const dgTitle=document.getElementById('dg-hero-title');
     const dgVal=document.getElementById('dg-co2');
     const dgUnit=document.getElementById('dg-hero-unit');
     if(worst&&worst.s>0){
+      focusKey=worst.k;
       mainColor=worst.s>=3?'#dc2626':'#d97706';
-      mainAmp=worst.s>=3?0.36:0.28;
-      if(topEl){topEl.style.color=mainColor;topEl.textContent=`${worst.n} 偏高: ${worst.v} ${worst.u}`;}
-      if(dgTitle)dgTitle.textContent=`${worst.n} 偏高告警`;
+      if(topEl){topEl.style.color=mainColor;topEl.textContent=`${worst.n} ??: ${worst.v} ${worst.u}`;}
+      if(dgTitle)dgTitle.textContent=`${worst.n} ????`;
       if(dgVal){dgVal.textContent=worst.v;dgVal.style.color=mainColor;}
       if(dgUnit)dgUnit.textContent=worst.u.toUpperCase();
     }else{
-      mainColor='#16a34a';mainAmp=0.22;
-      if(topEl){topEl.style.color=mainColor;topEl.textContent=worst?`全指标正常 · ${worst.n} ${worst.v} ${worst.u}`:'全指标正常';}
-      if(dgTitle)dgTitle.textContent=worst?`${worst.n} 正常`:'全指标正常';
+      focusKey=worst?worst.k:'co2';
+      mainColor='#16a34a';
+      if(topEl){topEl.style.color=mainColor;topEl.textContent=worst?`????? ? ${worst.n} ${worst.v} ${worst.u}`:'?????';}
+      if(dgTitle)dgTitle.textContent=worst?`${worst.n} ??`:'?????';
       if(dgVal){dgVal.textContent=worst?worst.v:'--';dgVal.style.color='#059669';}
       if(dgUnit)dgUnit.textContent=worst?worst.u.toUpperCase():'';
     }
@@ -201,57 +210,62 @@
       document.getElementById('nd-co2').style.transform=`rotate(${-90+Math.min(1,Math.max(0,(m.co2-400)/2100))*180}deg)`;
     }
     if(m.pm25!=null){
-      document.getElementById('iv-pm25').textContent=m.pm25+' µg/m³';
+      document.getElementById('iv-pm25').textContent=m.pm25+' ?g/m?';
       document.getElementById('nd-pm25').style.transform=`rotate(${-90+Math.min(1,m.pm25/150)*180}deg)`;
     }
     if(m.tvoc!=null){
       document.getElementById('iv-tvoc').textContent=m.tvoc+' ppb';
       document.getElementById('nd-tvoc').style.transform=`rotate(${-90+Math.min(1,m.tvoc/500)*180}deg)`;
     }
-    if(m.temp!=null)document.getElementById('iv-t').textContent=m.temp+'°C';
+    if(m.temp!=null)document.getElementById('iv-t').textContent=m.temp+'?C';
     if(m.humi!=null)document.getElementById('iv-h').textContent=m.humi+'%';
-    if(m.pm10!=null)document.getElementById('iv-pm10').textContent=m.pm10+' µg';
+    if(m.pm10!=null)document.getElementById('iv-pm10').textContent=m.pm10+' ?g';
 
     const orb=document.getElementById('ap-orb');
-    if(orb){orb.textContent=ov;orb.className='ap-orb'+(ov==='优'||ov==='良'?' ok':ov==='一般'?' warn':'');}
+    if(orb){orb.textContent=ov;orb.className='ap-orb'+(ov==='?'||ov==='?'?' ok':ov==='??'?' warn':'');}
 
     if(logEl&&(m.co2!=null||m.pm25!=null)){
       const line=document.createElement('div');
-      line.innerHTML=`[${new Date().toTimeString().slice(0,8)}] <b style="color:#dc2626">CO2=${m.co2??'-'}</b> PM2.5=${m.pm25??'-'} TVOC=${m.tvoc??'-'}`;
+      line.innerHTML=`[${new Date().toTimeString().slice(0,8)}] <b style="color:${mainColor}">CO2=${m.co2??'-'}</b> PM2.5=${m.pm25??'-'} TVOC=${m.tvoc??'-'}`;
       logEl.appendChild(line);
       if(logEl.children.length>6)logEl.removeChild(logEl.firstChild);
+    }
+    drawAllWaves();
+  }
+
+  function drawSeries(canvas, ctx, arr, color, span, withPulse){
+    if(!canvas.offsetParent)return;
+    const w=canvas.width=canvas.clientWidth*2, h=canvas.height=canvas.clientHeight*2;
+    ctx.clearRect(0,0,w,h);
+    if(!arr.length)return;
+    const rawMin=Math.min(...arr), rawMax=Math.max(...arr);
+    const mid=(rawMin+rawMax)/2, half=Math.max(span/2, (rawMax-rawMin)/2*1.2);
+    const lo=mid-half, hi=mid+half;
+    const pts=arr.length===1?[arr[0],arr[0]]:arr;
+    ctx.strokeStyle=color; ctx.lineWidth=withPulse?3.2:2.4; ctx.lineJoin='round'; ctx.beginPath();
+    let lx=w-6, ly=h/2;
+    pts.forEach((v,i)=>{
+      const x=4+(i/(pts.length-1))*(w-12);
+      const y=h-6-((v-lo)/(hi-lo))*(h-12);
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+      lx=x; ly=y;
+    });
+    ctx.stroke();
+    if(withPulse){
+      ctx.fillStyle=color; ctx.beginPath(); ctx.arc(lx,ly,5,0,Math.PI*2); ctx.fill();
+    }
+  }
+
+  function drawAllWaves(){
+    drawSeries(document.getElementById('gkMainOsc'), document.getElementById('gkMainOsc').getContext('2d'), hist[focusKey]||[], mainColor, minSpan[focusKey]||10, true);
+    for(const o of miniOscs){
+      const key=o.k==='focus'?focusKey:o.k;
+      const col=o.k==='focus'?mainColor:o.c;
+      drawSeries(o.el, o.ctx, hist[key]||[], col, minSpan[key]||4, false);
     }
   }
   setInterval(sync,2000);
   setTimeout(sync,400);
-
-  const mc=document.getElementById('gkMainOsc'),mctx=mc.getContext('2d');
-  let mpts=Array(140).fill(0.55),mph=0;
-  function loop(){
-    if(skin==='geek'&&mc.offsetParent){
-      const w=mc.width=mc.clientWidth*2,h=mc.height=mc.clientHeight*2;
-      mctx.clearRect(0,0,w,h);
-      mph=(mph+1)%36;
-      let v=0.55+(Math.random()-.5)*.03;
-      if(mph===12)v=.45;if(mph===14)v=0.55-mainAmp;if(mph===16)v=0.55+mainAmp*0.65;if(mph===18)v=.48;
-      mpts.push(v);if(mpts.length>140)mpts.shift();
-      mctx.strokeStyle=mainColor;mctx.lineWidth=3;mctx.beginPath();
-      mpts.forEach((p,i)=>{const x=i/(mpts.length-1)*w,y=p*h;i?mctx.lineTo(x,y):mctx.moveTo(x,y);});
-      mctx.stroke();
-    }
-    for(const o of miniOscs){
-      if(!o.el.offsetParent)continue;
-      const w=o.el.width=o.el.clientWidth*2,h=o.el.height=o.el.clientHeight*2;
-      o.ctx.clearRect(0,0,w,h);o.p=(o.p+1)%40;
-      let v=0.55+(Math.random()-.5)*.04;
-      if(o.p===16)v=0.55-o.a;if(o.p===18)v=0.55+o.a*.65;
-      o.pts.push(v);if(o.pts.length>60)o.pts.shift();
-      o.ctx.strokeStyle=o.c;o.ctx.lineWidth=2.2;o.ctx.beginPath();
-      o.pts.forEach((p,i)=>{const x=i/(o.pts.length-1)*w,y=p*h;i?o.ctx.lineTo(x,y):o.ctx.moveTo(x,y);});
-      o.ctx.stroke();
-    }
-    requestAnimationFrame(loop);
-  }
-  requestAnimationFrame(loop);
+  window.addEventListener('resize', drawAllWaves);
 })();
 </script>
