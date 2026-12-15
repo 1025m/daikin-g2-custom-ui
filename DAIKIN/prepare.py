@@ -63,6 +63,11 @@ if local:
     frontend['source_sha256'] = {p.relative_to(source).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(inputs)}
     patch = subprocess.check_output(['git','-C',str(source),'diff','--binary','HEAD','--','common/web','DAIKIN/web'])
     frontend['tracked_patch_sha256'] = hashlib.sha256(patch).hexdigest()
+skins_file = root / 'DAIKIN' / 'custom_skins.html'
+if variant == 'full' and not screen and skins_file.is_file():
+    page_bytes = gzip.decompress(data)
+    page_bytes = page_bytes.replace(b'</body>', skins_file.read_bytes() + b'</body>', 1)
+    data = gzip.compress(page_bytes, mtime=0)
 frontend['gzip_sha256'] = hashlib.sha256(data).hexdigest()
 out = root/'DAIKIN/generated'/env['PIOENV']
 out.mkdir(parents=True, exist_ok=True)
