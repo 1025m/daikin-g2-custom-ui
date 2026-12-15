@@ -1,0 +1,232 @@
+<style>
+#skinBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;margin-bottom:14px;background:var(--surface,#fff);border:1px solid var(--border,#dbe0e8);border-radius:10px}
+#skinBar .sk-pills{display:flex;gap:6px;flex-wrap:wrap}
+#skinBar button{border:1px solid var(--border,#cbd5e1);background:var(--surface-muted,#f1f5f9);color:var(--text,#0f172a);padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+#skinBar button.active{background:#0f172a;color:#fff;border-color:#0f172a}
+#customSkinsRoot{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+#customSkinsRoot [hidden]{display:none!important}
+/* 1. Geek */
+#sk-geek{background:#f8fafc;background-image:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(59,130,246,.09),transparent),linear-gradient(rgba(15,23,42,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.04) 1px,transparent 1px);background-size:100% 100%,28px 28px,28px 28px;border:1px solid #e2e8f0;border-radius:12px;padding:16px;color:#0f172a}
+.gk-box{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;position:relative;box-shadow:0 2px 8px rgba(15,23,42,.03)}
+.gk-main{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-bottom:12px}
+.gk-osc{width:100%;height:150px;display:block;border-radius:8px;background:#f1f5f9;border:1px solid #e2e8f0;margin-top:8px}
+.gk-log{font-family:ui-monospace,monospace;font-size:11px;height:150px;overflow:hidden;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-top:8px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;color:#64748b}
+.gk-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.gk-c{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px}
+.gk-k{font-family:ui-monospace,monospace;font-size:11px;color:#64748b;font-weight:600;display:flex;justify-content:space-between}
+.gk-v{font-family:ui-monospace,monospace;font-size:22px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.sk-mini{width:100%;height:26px;display:block;margin-top:6px;border-radius:4px;background:#f8fafc}
+/* 2. Industrial */
+#sk-ind{background:#f1f3f6;border:2px solid #cbd5e1;border-radius:14px;padding:16px;font-family:ui-monospace,monospace;color:#1e293b}
+.ind-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ind-g{background:#fff;border:2px solid #d1d5db;border-radius:12px;padding:14px 10px;display:flex;flex-direction:column;align-items:center}
+.ind-g svg{width:100%;max-width:190px;height:auto;overflow:visible}
+.ind-val{margin-top:4px;padding:4px 10px;background:#0f172a;color:#4ade80;border-radius:6px;font-size:16px;font-weight:700}
+.ind-bot{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-top:12px}
+.ind-oled{background:#0f172a;border:2px solid #334155;border-radius:8px;padding:12px;color:#34d399;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:12px}
+.ind-leds{background:#fff;border:2px solid #d1d5db;border-radius:8px;padding:10px;display:flex;align-items:center;justify-content:space-around}
+.ind-bulb{width:14px;height:14px;border-radius:50%;background:#e2e8f0;border:2px solid #cbd5e1;margin:0 auto 4px}
+.ind-bulb.on{background:#ef4444;border-color:#dc2626;box-shadow:0 0 10px rgba(239,68,68,.6)}
+.ind-bulb.ok{background:#22c55e;border-color:#16a34a;box-shadow:0 0 8px rgba(34,197,94,.5)}
+/* 3. Apple */
+#sk-ap{background:linear-gradient(135deg,#e0f2fe,#f3e8ff,#dcfce7);border-radius:20px;padding:18px;color:#0f172a}
+.ap-hero{background:rgba(255,255,255,.75);backdrop-filter:blur(20px);border:1px solid #fff;border-radius:22px;padding:20px;text-align:center;margin-bottom:12px}
+.ap-orb{width:84px;height:84px;margin:0 auto 10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fda4af,#e11d48);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;animation:skBreathe 3.5s ease-in-out infinite}
+.ap-orb.ok{background:radial-gradient(circle at 35% 35%,#6ee7b7,#059669)}
+.ap-orb.warn{background:radial-gradient(circle at 35% 35%,#fcd34d,#d97706)}
+@keyframes skBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.ap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ap-t{background:rgba(255,255,255,.72);border:1px solid #fff;border-radius:18px;padding:14px}
+.ap-t b{display:block;font-size:24px;margin-top:4px}
+/* 4. Digital */
+#sk-dig{background:#f3f4f6;border:3px solid #cbd5e1;border-radius:18px;padding:14px}
+.dig-lcd{background:#d7e3cf;border:3px solid #334155;border-radius:10px;padding:14px;font-family:ui-monospace,monospace;color:#0f172a}
+.dig-hero{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 12px;border:2px solid rgba(15,23,42,.15);border-radius:8px;margin-bottom:12px}
+.dig-nw{position:relative;display:inline-block;font-size:44px;font-weight:800;line-height:1}
+.dig-gh{color:rgba(15,23,42,.09);user-select:none}
+.dig-v{position:absolute;right:0;top:0}
+.dig-g{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.dig-c{border:1.5px solid rgba(15,23,42,.16);border-radius:8px;padding:10px;background:rgba(255,255,255,.14)}
+.dig-cn{position:relative;display:inline-block;font-size:24px;font-weight:800;margin-top:4px;line-height:1}
+@media(max-width:860px){.gk-main,.ind-row,.ind-bot{grid-template-columns:1fr}.gk-grid,.ap-grid,.dig-g{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.gk-grid,.ap-grid,.dig-g{grid-template-columns:repeat(2,1fr)}.dig-nw{font-size:36px}}
+</style>
+<script>
+(function(){
+  const hp=document.getElementById('homePage');
+  if(!hp)return;
+  const bar=document.createElement('div');
+  bar.id='skinBar';
+  bar.innerHTML='<span style="font-size:12px;font-weight:600;color:var(--muted)">界面风格</span><div class="sk-pills"><button data-sk="default">系统默认</button><button data-sk="geek">极客心跳</button><button data-sk="ind">工业仪表</button><button data-sk="ap">Apple玻璃</button><button data-sk="dig">数码管</button></div>';
+  const root=document.createElement('div');
+  root.id='customSkinsRoot';
+  root.innerHTML=`
+  <div id="sk-geek" hidden>
+    <div class="gk-box" id="gk-banner" style="margin-bottom:12px;border-left:4px solid #dc2626;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div><div style="font-size:11px;font-family:monospace;color:#64748b">OVERALL AIR QUALITY</div><div style="display:flex;align-items:baseline;gap:8px;margin-top:2px;flex-wrap:wrap"><b id="gk-ov" style="font-size:22px">--</b><span id="gk-why" style="font-size:12px;color:#475569"></span></div></div>
+      <div id="gk-fresh" style="font-family:monospace;font-size:11px;color:#16a34a">--</div>
+    </div>
+    <div class="gk-main">
+      <div class="gk-box"><div style="font-family:monospace;font-size:11px;color:#475569;display:flex;justify-content:space-between"><span>LIVE HEARTBEAT · 实时心跳走线</span><b id="gk-co2-top" style="color:#dc2626">--</b></div><canvas id="gkMainOsc" class="gk-osc"></canvas></div>
+      <div class="gk-box"><div style="font-family:monospace;font-size:11px;color:#475569">TELEMETRY STREAM · 实时报文</div><div id="gkLog" class="gk-log"></div></div>
+    </div>
+    <div class="gk-grid" id="gkCards"></div>
+  </div>
+  <div id="sk-ind" hidden>
+    <div id="ind-banner" style="background:#fff;border:2px solid #cbd5e1;border-left:6px solid #dc2626;border-radius:8px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div><div style="font-size:10px;color:#64748b">AIR QUALITY ASSESSMENT</div><b id="ind-ov" style="font-size:18px">--</b> <span id="ind-why" style="font-size:12px;color:#475569"></span></div>
+      <div id="ind-fresh" style="font-size:11px;color:#16a34a">--</div>
+    </div>
+    <div class="ind-row">
+      <div class="ind-g"><svg viewBox="0 0 220 138"><path d="M 25 120 A 85 85 0 0 1 195 120" fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round"/><path d="M 25 120 A 85 85 0 0 1 110 35" fill="none" stroke="#22c55e" stroke-width="6"/><path d="M 110 35 A 85 85 0 0 1 165 55" fill="none" stroke="#f59e0b" stroke-width="6"/><path d="M 165 55 A 85 85 0 0 1 195 120" fill="none" stroke="#ef4444" stroke-width="8"/><g id="nd-co2" style="transform-origin:110px 120px;transition:.6s"><polygon points="107,120 110,36 113,120" fill="#ea580c"/><circle cx="110" cy="120" r="8" fill="#1e293b" stroke="#ea580c" stroke-width="2"/></g></svg><div class="ind-val" id="iv-co2">--</div><div style="font-size:11px;color:#64748b;margin-top:4px">CO₂ (400-2500)</div></div>
+      <div class="ind-g"><svg viewBox="0 0 220 138"><path d="M 25 120 A 85 85 0 0 1 195 120" fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round"/><path d="M 25 120 A 85 85 0 0 1 110 35" fill="none" stroke="#22c55e" stroke-width="6"/><path d="M 110 35 A 85 85 0 0 1 195 120" fill="none" stroke="#ef4444" stroke-width="6"/><g id="nd-pm25" style="transform-origin:110px 120px;transition:.6s"><polygon points="107,120 110,36 113,120" fill="#0f172a"/><circle cx="110" cy="120" r="8" fill="#fff" stroke="#0f172a" stroke-width="2"/></g></svg><div class="ind-val" id="iv-pm25">--</div><div style="font-size:11px;color:#64748b;margin-top:4px">PM2.5 (0-150)</div></div>
+      <div class="ind-g"><svg viewBox="0 0 220 138"><path d="M 25 120 A 85 85 0 0 1 195 120" fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round"/><path d="M 25 120 A 85 85 0 0 1 140 40" fill="none" stroke="#0284c7" stroke-width="6"/><path d="M 140 40 A 85 85 0 0 1 195 120" fill="none" stroke="#f59e0b" stroke-width="6"/><g id="nd-tvoc" style="transform-origin:110px 120px;transition:.6s"><polygon points="107,120 110,36 113,120" fill="#0284c7"/><circle cx="110" cy="120" r="8" fill="#fff" stroke="#0284c7" stroke-width="2"/></g></svg><div class="ind-val" id="iv-tvoc">--</div><div style="font-size:11px;color:#64748b;margin-top:4px">TVOC (0-500)</div></div>
+    </div>
+    <div class="ind-bot">
+      <div class="ind-oled"><div><span>TEMP</span><br><b id="iv-t">--</b></div><div><span>HUMI</span><br><b id="iv-h">--</b></div><div><span>PM10</span><br><b id="iv-pm10">--</b></div><canvas class="sk-mini" data-c="#34d399" data-a="0.3" data-o="3" style="grid-column:1/-1;background:#040b07;border:1px solid #1e3a2f"></canvas></div>
+      <div class="ind-leds"><div style="text-align:center;font-size:11px"><div class="ind-bulb ok"></div>SYS</div><div style="text-align:center;font-size:11px"><div class="ind-bulb" id="ib-pm"></div>PM</div><div style="text-align:center;font-size:11px"><div class="ind-bulb" id="ib-co2"></div>CO₂</div><div style="text-align:center;font-size:11px"><div class="ind-bulb" id="ib-tvoc"></div>TVOC</div></div>
+    </div>
+  </div>
+  <div id="sk-ap" hidden>
+    <div class="ap-hero"><div class="ap-orb" id="ap-orb">--</div><h2 id="ap-why" style="font-size:20px;font-weight:700">--</h2><p id="ap-fresh" style="font-size:12px;color:#64748b;margin-top:4px">--</p></div>
+    <div class="ap-grid" id="apCards"></div>
+  </div>
+  <div id="sk-dig" hidden>
+    <div class="dig-lcd">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-bottom:10px;border-bottom:2px solid rgba(15,23,42,.15);margin-bottom:12px;font-size:12px;font-weight:700">
+        <span id="dg-ov" style="background:#0f172a;color:#d7e3cf;padding:2px 8px;border-radius:4px">--</span>
+        <span id="dg-fresh">--</span>
+      </div>
+      <div class="dig-hero">
+        <div><div style="font-size:12px;font-weight:700;opacity:.75">CO₂ CONCENTRATION</div><div id="dg-why" style="font-size:12px;margin-top:3px">--</div></div>
+        <div style="display:flex;align-items:baseline;gap:4px"><div class="dig-nw"><span class="dig-gh">8888</span><span class="dig-v" id="dg-co2">--</span></div><span style="font-size:13px;font-weight:700">PPM</span></div>
+        <canvas class="sk-mini" data-c="#0f172a" data-a="0.32" data-o="5" style="width:100%;height:30px;background:rgba(15,23,42,.06);border:1px solid rgba(15,23,42,.14)"></canvas>
+      </div>
+      <div class="dig-g" id="dgCards"></div>
+    </div>
+  </div>`;
+
+  hp.prepend(bar);
+  const verdict=document.getElementById('verdict');
+  if(verdict) verdict.before(root); else hp.append(root);
+
+  const origNodes=[...hp.children].filter(el=>el!==bar&&el!==root);
+  let skin=localStorage.getItem('daikin_skin')||'geek';
+
+  function applySkin(s){
+    skin=s;
+    localStorage.setItem('daikin_skin',s);
+    bar.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.sk===s));
+    const isDef=(s==='default');
+    origNodes.forEach(n=>n.hidden=isDef?false:true);
+    root.hidden=isDef;
+    ['geek','ind','ap','dig'].forEach(k=>{const el=document.getElementById('sk-'+k);if(el)el.hidden=(k!==s);});
+  }
+  bar.querySelectorAll('button').forEach(b=>b.onclick=()=>applySkin(b.dataset.sk));
+  applySkin(skin);
+
+  function readMetrics(){
+    const m={};
+    document.querySelectorAll('#metrics .card, #metrics > div').forEach(c=>{
+      const t=c.innerText||'';
+      const num=(t.match(/(-?\d+(?:\.\d+)?)\s*(?:µg\/m³|ppm|°C|%|ppb|mg\/m³)/i)||[])[1];
+      if(/PM2\.5/i.test(t)&&num)m.pm25=parseFloat(num);
+      else if(/PM10/i.test(t)&&num)m.pm10=parseFloat(num);
+      else if(/CO₂|二氧化碳/i.test(t)&&num)m.co2=parseFloat(num);
+      else if(/温度/i.test(t)&&num)m.temp=parseFloat(num);
+      else if(/湿度/i.test(t)&&num)m.humi=parseFloat(num);
+      else if(/TVOC/i.test(t)&&num)m.tvoc=parseFloat(num);
+    });
+    return m;
+  }
+
+  let miniOscs=[];
+  function initCards(m){
+    const specs=[
+      ['CO₂',m.co2??'--','ppm','#dc2626',0.32,0],
+      ['PM2.5',m.pm25??'--','µg/m³','#16a34a',0.24,7],
+      ['PM10',m.pm10??'--','µg/m³','#16a34a',0.20,14],
+      ['TVOC',m.tvoc??'--','ppb','#16a34a',0.22,21],
+      ['温度',m.temp??'--','°C','#2563eb',0.16,28],
+      ['湿度',m.humi??'--','%','#2563eb',0.18,32]
+    ];
+    document.getElementById('gkCards').innerHTML=specs.map(([k,v,u,c,a,o])=>`<div class="gk-c"><div class="gk-k"><span>${k}</span><span style="color:${c}">●</span></div><div class="gk-v" style="color:${c}">${v}<span style="font-size:11px;color:#94a3b8;margin-left:2px">${u}</span></div><canvas class="sk-mini" data-c="${c}" data-a="${a}" data-o="${o}"></canvas></div>`).join('');
+    document.getElementById('apCards').innerHTML=specs.map(([k,v,u,c,a,o])=>`<div class="ap-t"><span style="font-size:12px;color:#64748b">${k}</span><b style="color:${c}">${v} <small style="font-size:12px;font-weight:500">${u}</small></b><canvas class="sk-mini" data-c="${c}" data-a="${a}" data-o="${o}" style="background:rgba(255,255,255,.45)"></canvas></div>`).join('');
+    document.getElementById('dgCards').innerHTML=specs.slice(1).map(([k,v,u])=>`<div class="dig-c"><div style="font-size:11px;font-weight:700;opacity:.7">${k}</div><div><span class="dig-cn"><span class="dig-gh">888</span><span class="dig-v">${v}</span></span><span style="font-size:11px;margin-left:2px">${u}</span></div></div>`).join('');
+    miniOscs=[...root.querySelectorAll('.sk-mini')].map(el=>({el,ctx:el.getContext('2d'),c:el.dataset.c,a:parseFloat(el.dataset.a),p:parseInt(el.dataset.o,10),pts:Array(60).fill(0.55)}));
+  }
+
+  let built=false;
+  const logEl=document.getElementById('gkLog');
+  function sync(){
+    const ov=document.getElementById('overall')?.textContent?.trim()||'--';
+    const why=document.getElementById('overallWhy')?.textContent?.trim()||'';
+    const fr=document.getElementById('freshText')?.textContent?.trim()||'--';
+    const m=readMetrics();
+    if(!built||Object.keys(m).length){initCards(m);built=true;}
+
+    ['gk-ov','ind-ov','dg-ov'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=ov;});
+    ['gk-why','ind-why','ap-why','dg-why'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=why||ov;});
+    ['gk-fresh','ind-fresh','ap-fresh','dg-fresh'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=fr;});
+
+    if(m.co2!=null){
+      document.getElementById('gk-co2-top').textContent='CO₂: '+m.co2+' ppm';
+      document.getElementById('iv-co2').textContent=m.co2+' ppm';
+      document.getElementById('dg-co2').textContent=m.co2;
+      document.getElementById('nd-co2').style.transform=`rotate(${-90+Math.min(1,Math.max(0,(m.co2-400)/2100))*180}deg)`;
+    }
+    if(m.pm25!=null){
+      document.getElementById('iv-pm25').textContent=m.pm25+' µg/m³';
+      document.getElementById('nd-pm25').style.transform=`rotate(${-90+Math.min(1,m.pm25/150)*180}deg)`;
+    }
+    if(m.tvoc!=null){
+      document.getElementById('iv-tvoc').textContent=m.tvoc+' ppb';
+      document.getElementById('nd-tvoc').style.transform=`rotate(${-90+Math.min(1,m.tvoc/500)*180}deg)`;
+    }
+    if(m.temp!=null)document.getElementById('iv-t').textContent=m.temp+'°C';
+    if(m.humi!=null)document.getElementById('iv-h').textContent=m.humi+'%';
+    if(m.pm10!=null)document.getElementById('iv-pm10').textContent=m.pm10+' µg';
+
+    const orb=document.getElementById('ap-orb');
+    if(orb){orb.textContent=ov;orb.className='ap-orb'+(ov==='优'||ov==='良'?' ok':ov==='一般'?' warn':'');}
+
+    if(logEl&&(m.co2!=null||m.pm25!=null)){
+      const line=document.createElement('div');
+      line.innerHTML=`[${new Date().toTimeString().slice(0,8)}] <b style="color:#dc2626">CO2=${m.co2??'-'}</b> PM2.5=${m.pm25??'-'} TVOC=${m.tvoc??'-'}`;
+      logEl.appendChild(line);
+      if(logEl.children.length>6)logEl.removeChild(logEl.firstChild);
+    }
+  }
+  setInterval(sync,2000);
+  setTimeout(sync,400);
+
+  const mc=document.getElementById('gkMainOsc'),mctx=mc.getContext('2d');
+  let mpts=Array(140).fill(0.55),mph=0;
+  function loop(){
+    if(skin==='geek'&&mc.offsetParent){
+      const w=mc.width=mc.clientWidth*2,h=mc.height=mc.clientHeight*2;
+      mctx.clearRect(0,0,w,h);
+      mph=(mph+1)%36;
+      let v=0.55+(Math.random()-.5)*.03;
+      if(mph===12)v=.45;if(mph===14)v=.16;if(mph===16)v=.78;if(mph===18)v=.48;
+      mpts.push(v);if(mpts.length>140)mpts.shift();
+      mctx.strokeStyle='#dc2626';mctx.lineWidth=3;mctx.beginPath();
+      mpts.forEach((p,i)=>{const x=i/(mpts.length-1)*w,y=p*h;i?mctx.lineTo(x,y):mctx.moveTo(x,y);});
+      mctx.stroke();
+    }
+    for(const o of miniOscs){
+      if(!o.el.offsetParent)continue;
+      const w=o.el.width=o.el.clientWidth*2,h=o.el.height=o.el.clientHeight*2;
+      o.ctx.clearRect(0,0,w,h);o.p=(o.p+1)%40;
+      let v=0.55+(Math.random()-.5)*.04;
+      if(o.p===16)v=0.55-o.a;if(o.p===18)v=0.55+o.a*.65;
+      o.pts.push(v);if(o.pts.length>60)o.pts.shift();
+      o.ctx.strokeStyle=o.c;o.ctx.lineWidth=2.2;o.ctx.beginPath();
+      o.pts.forEach((p,i)=>{const x=i/(o.pts.length-1)*w,y=p*h;i?o.ctx.lineTo(x,y):o.ctx.moveTo(x,y);});
+      o.ctx.stroke();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
